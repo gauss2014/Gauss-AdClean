@@ -18,6 +18,9 @@ function run(b,url=path) {
 // SearchVideoCard with unknown nested field 25 and an innocent ad-related title.
 const video=field(4,field(37,field(25,Buffer.from('广告设计教程'))));
 const ad=field(4,field(25,field(1,Buffer.from('广告'))));
+const gameAd=field(4,field(11,field(1,Buffer.from('game'))));
+const topGameAd=field(4,field(29,field(1,Buffer.from('top'))));
+const bannerAd=field(4,field(9,field(1,Buffer.from('banner'))));
 const page=field(11,buf([8,1])), future=field(400,buf([1,2,3]));
 const expected=buf(video,page,video,future);
 const base='https://grpc.biliapi.net/';
@@ -37,15 +40,21 @@ for(const [method,bad,good] of [
   }
 }
 for(const gzip of [false,true]){
-  const r=run(frame(buf(video,ad,page,ad,video,future),gzip));
+  const r=run(frame(buf(video,ad,gameAd,page,topGameAd,bannerAd,ad,video,future),gzip));
   assert.equal(r[0],+gzip); assert.equal(r.readUInt32BE(1),r.length-5);
   assert.deepEqual(gzip?z.gunzipSync(r.subarray(5)):r.subarray(5),expected);
   assert.equal(run(frame(expected,gzip)),undefined);
 }
+// SearchByType uses field 6 for items and supports app.biliapi.net
+const byTypeUrl='https://app.biliapi.net/bilibili.polymer.app.search.v1.Search/SearchByType';
+const btVideo=field(6,field(37,field(1,Buffer.from('ok'))));
+const btAd=field(6,field(25,field(1,Buffer.from('ad'))));
+assert.deepEqual(run(frame(buf(btVideo,btAd,future),false),byTypeUrl).subarray(5),buf(btVideo,future));
 assert.equal(run(frame(ad,false),path.replace('SearchAll','DefaultWords')),undefined);
 assert.equal(run(frame(buf(ad,[34,60,1]),false)),undefined);
 assert.equal(run(buf(frame(ad,false),[0])),undefined);
 assert.equal(run(Buffer.alloc(0)),undefined);
 assert.equal(run(frame(ad,false).fill(1,0,1)),undefined);
 assert.equal(run(frame(ad,false),path.replace('grpc.biliapi.net','app.bilibili.com'))[0],0);
-console.log('search response: gzip/plain filtering, unknown fields, ordinary videos, malformed frames and URL scope OK');
+assert.equal(run(frame(ad,false),path.replace('grpc.biliapi.net','app.biliapi.net'))[0],0);
+console.log('search response: gzip/plain filtering, SearchByType, game/banner/cm cards, unknown fields, ordinary videos, malformed frames and URL scope OK');
