@@ -271,18 +271,20 @@ class OnlineTests(unittest.TestCase):
     def test_bili_search_results(self):
         line, = [x for x in active(self.rewrite) if r'/v2\/search(?:' in x]
         path, expr = line.split(' url jsonjq-response-body ', 1)
-        base = 'https://app.bilibili.com/x/v2/search'
-        for suffix in ('?keyword=example', '/type?page=2'):
-            self.assertRegex(base + suffix, path)
-        for suffix in ('/defaultwords', '/suggest', '/square', '/typeahead'):
-            self.assertNotRegex(base + suffix, path)
+        for host in ('app.bilibili.com', 'app.biliapi.net'):
+            base = f'https://{host}/x/v2/search'
+            for suffix in ('?keyword=example', '/type?page=2'):
+                self.assertRegex(base + suffix, path)
+            for suffix in ('/defaultwords', '/suggest', '/square', '/typeahead'):
+                self.assertNotRegex(base + suffix, path)
         keep = [{'title': '广告设计教程', 'badge': '视频', 'ad_info': {}},
                 {'title': '廣告制作', 'badge_style': {'text': '原创'}}, None]
         ads = [{'badge': '广告'}, {'badge': {'text': '廣告'}},
-               {'badge_style': {'text': '广告'}}, {'goto': 'cm'}, {'is_ad': 1},
+               {'badge_style': {'text': '广告'}}, {'goto': 'cm'}, {'goto': 'game'},
+               {'card_type': 'cm_v2'}, {'card_goto': 'ad_web_s'}, {'is_ad': 1},
                {'ad_info': {'creative_id': 123}}]
-        def apply(value):
-            return json.loads(subprocess.check_output(['jq', '-c', expr[1:-1]],
+        def apply(value, jq_expr=expr):
+            return json.loads(subprocess.check_output(['jq', '-c', jq_expr[1:-1]],
                               input=json.dumps(value).encode()))
         for key in ('item', 'items'):
             data = {'page': 2, 'trackid': 'test', 'nav': [{'total': 12}]}
@@ -290,6 +292,28 @@ class OnlineTests(unittest.TestCase):
             self.assertEqual(apply(payload), {'code': 0, 'data': dict(data, **{key: keep})})
         for payload in ({'code': -1, 'data': {'item': ads}}, {'code': 0, 'data': {'items': {}}}):
             self.assertEqual(apply(payload), payload)
+        # /x/v2/search/square handles both array (3.20.x) and legacy object formats.
+        sq_line, = [x for x in active(self.rewrite) if r'/search\/square' in x]
+        sq_path, sq_expr = sq_line.split(' url jsonjq-response-body ', 1)
+        for host in ('app.bilibili.com', 'app.biliapi.net'):
+            self.assertRegex(f'https://{host}/x/v2/search/square?limit=10', sq_path)
+        self.assertEqual(
+            apply({'code': 0, 'data': [{'type': 'trending'}, {'type': 'ad'}, {'type': 'history', 'title': '历史'}]}, sq_expr),
+            {'code': 0, 'data': [{'type': 'history', 'title': '历史'}]},
+        )
+        # gRPC SearchAll/SearchByType + DefaultWords + app.biliapi.net MITM coverage.
+        hosts = active(self.rewrite)[0].split('=', 1)[1].strip().split(', ')
+        self.assertIn('app.biliapi.net', hosts)
+        rows = [s.split(' url ', 1) for s in active(self.rewrite) if ' url ' in s]
+        def actions(url):
+            return [a for rx, a in rows if re.search(rx, url)]
+        for host in ('grpc.biliapi.net', 'app.biliapi.net', 'app.bilibili.com'):
+            for m in ('SearchAll', 'SearchByType'):
+                self.assertEqual(len(actions(f'https://{host}/bilibili.polymer.app.search.v1.Search/{m}')), 1)
+            for m in ('Default', 'DefaultWords'):
+                self.assertEqual(actions(f'https://{host}/bilibili.app.interface.v1.Search/{m}'), ['reject-200'])
+        for host in ('app.bilibili.com', 'app.biliapi.net'):
+            self.assertEqual(actions(f'https://{host}/x/v2/search/trending/ranking?limit=30'), ['reject-dict'])
 
     def test_generated_files_current(self):
         for name, content in [('rules/Gauss-Routing-QX.list', self.routing),
