@@ -81,7 +81,7 @@ def capture_routing(path):
         elif section == '[filter_local]' and active(line):
             rules.append(line)
     assert rules and rules[-1] in {'final, HK', 'final, US'}
-    rules[-1] = 'final, US'
+    rules[-1] = 'final, HK'
     validate_filters(rules)
     (SOURCE / 'base-routing.list').write_text('\n'.join(rules) + '\n')
 
@@ -184,11 +184,11 @@ def render():
     raw_ordered = wechat_domains + apple_ads + protected + mt_transport + cainiao_ads + other_ads + wechat_ua + base
     ordered = optimize_filters(raw_ordered)
     validate_filters(ordered)
-    assert ordered[-2:] == ['geoip, CN, direct', 'final, US']
-    # Match the online fallback even if an older local profile ends in HK.
-    ordered[-1:-1] = ['ip-cidr, 0.0.0.0/0, US', 'ip6-cidr, ::/0, US']
+    assert ordered[-2:] == ['geoip, CN, direct', 'final, HK']
+    # Default IPv4 overseas -> HK (vmiss-hk); literal IPv6 -> US (vmiss-hk has no public IPv6).
+    ordered[-1:-1] = ['ip-cidr, 0.0.0.0/0, HK', 'ip6-cidr, ::/0, US']
     routing = '\n'.join([
-        '# Gauss QX online routing. Proxy policy: US (DMIT).',
+        '# Gauss QX online routing. Default proxy: HK (vmiss-hk); AI/Amazon/IPv6: US (DMIT).',
         '# inserted-resource=true; parser OFF; do not force one policy.',
         '# Order: WeChat domains/IPs, Apple ads, AI/Apple, ads, WeChat UA, retained routing, fallback.',
         '# WeChat source: blackmatrix7/ios_rule_script (see components/qx-online).',

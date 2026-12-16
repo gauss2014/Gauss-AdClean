@@ -1,4 +1,4 @@
-# Gauss QX online routing. Proxy policy: US (DMIT).
+# Gauss QX online routing. Default proxy: HK (vmiss-hk); AI/Amazon/IPv6: US (DMIT).
 # inserted-resource=true; parser OFF; do not force one policy.
 # Order: WeChat domains/IPs, Apple ads, AI/Apple, ads, WeChat UA, retained routing, fallback.
 # WeChat source: blackmatrix7/ios_rule_script (see components/qx-online).
@@ -59,6 +59,19 @@ host-suffix, generativelanguage.googleapis.com, US
 host-suffix, geller-pa.googleapis.com, US
 host-suffix, proactivebackend-pa.googleapis.com, US
 host-suffix, robinfrontend-pa.googleapis.com, US
+host-suffix, jnn-pa.googleapis.com, US
+host-suffix, antigravity.google, US
+host-suffix, antigravity.google.com, US
+host-suffix, antigravity.dev, US
+host-suffix, cloudcode-pa.googleapis.com, US
+host-suffix, daily-cloudcode-pa.googleapis.com, US
+host-suffix, autopush-cloudcode-pa.googleapis.com, US
+host-suffix, aisandbox-pa.googleapis.com, US
+host-suffix, notebooklm.google.com, US
+host-suffix, notebooklm.google, US
+host-suffix, labs.google, US
+host-suffix, deepmind.google, US
+host-suffix, deepmind.com, US
 host, ai.google.dev, US
 host, alkalicore-pa.clients6.google.com, US
 host, alkalimakersuite-pa.clients6.google.com, US
@@ -114,6 +127,13 @@ host-suffix, grok.com, US
 host-suffix, perplexity.ai, US
 host-suffix, pplx.ai, US
 host-suffix, x.ai, US
+host-suffix, featuregates.org, US
+host-suffix, sora.com, US
+host-suffix, claude.gg, US
+host-suffix, cursor.sh, US
+host-suffix, cursor.com, US
+host-suffix, codeium.com, US
+host-suffix, windsurf.com, US
 host-suffix, amazon.com, US
 host-suffix, amazon.co.jp, US
 host-suffix, amazon.co.uk, US
@@ -7079,6 +7099,6 @@ host-suffix, zysou.com, direct
 host-suffix, zzdtec.com, direct
 host-suffix, zztfly.com, direct
 geoip, CN, direct
-ip-cidr, 0.0.0.0/0, US
+ip-cidr, 0.0.0.0/0, HK
 ip6-cidr, ::/0, US
-final, US
+final, HK

@@ -68,7 +68,7 @@ class OnlineTests(unittest.TestCase):
         seen_suffixes = set()
         seen_v4, seen_v6 = [], []
         # Exclude the two post-geoip catch-all fallback CIDRs and final.
-        body = [r for r in self.rules if r not in {'ip-cidr, 0.0.0.0/0, US', 'ip6-cidr, ::/0, US'}
+        body = [r for r in self.rules if r not in {'ip-cidr, 0.0.0.0/0, HK', 'ip6-cidr, ::/0, US'}
                 and not r.startswith('final,')]
         for line in body:
             kind, value, *_ = [s.strip() for s in line.split(',')]
@@ -115,14 +115,18 @@ class OnlineTests(unittest.TestCase):
             self.assertEqual(self.policy(host=host, country='CN'), 'direct')
 
     def test_ai_weather_lan_and_fallback(self):
-        for host in ['chatgpt.com', 'api.openai.com', 'gemini.google.com',
-                     'generativelanguage.googleapis.com', 'accounts.google.com']:
+        for host in ['chatgpt.com', 'api.openai.com', 'claude.ai', 'gemini.google.com',
+                     'generativelanguage.googleapis.com', 'jnn-pa.googleapis.com',
+                     'accounts.google.com', 'antigravity.google', 'antigravity.google.com',
+                     'cloudcode-pa.googleapis.com', 'aistudio.google.com',
+                     'notebooklm.google.com', 'cursor.com', 'www.amazon.com']:
             self.assertEqual(self.policy(host=host), 'US', host)
+        for host in ['www.youtube.com', 'www.google.com', 'github.com', 'unlisted.invalid']:
+            self.assertEqual(self.policy(host=host), 'HK', host)
         for host in ['weather-data.apple.com', 'weatherkit.apple.com']:
             self.assertEqual(self.policy(host=host), 'direct', host)
         self.assertEqual(self.policy(ip='192.168.64.1'), 'direct')
-        self.assertEqual(self.policy(host='unlisted.invalid'), 'US')
-        self.assertEqual(self.policy(ip='8.8.8.8'), 'US')
+        self.assertEqual(self.policy(ip='8.8.8.8'), 'HK')
         self.assertEqual(self.policy(ip='2001:4860:4860::8888'), 'US')
         self.assertEqual(self.policy(ip='114.114.114.114', country='CN'), 'direct')
 
