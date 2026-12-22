@@ -149,6 +149,10 @@ hostname = -apd-pcdnwxlogin.teg.tencent-cloud.net, -btrace.qq.com, -dl.wechat.co
 ^https:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig\/?(?:\?|$) url jsonjq-response-body '(.data? | strings) |= (. as $old | try (fromjson | if (.skills? | type) == "object" then .skills = {} | tojson else $old end) catch $old)'
 ^https:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry\/?(?:\?|$) url jsonjq-response-body '((., .data?) | (.resourcesMap?, .resource?) | .topBannerArea? | arrays) |= []'
 ^https:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture\/?(?:\?|$) url jsonjq-response-body '((., .data?) | (.resourcesMap?, .resource?) | .startupPicArea? | arrays) |= []'
+^https?:\/\/img\.meituan\.net\/goodsawardpic\/[a-f0-9]+\.png\.webp(?:\?|$) url reject-img
+^https?:\/\/s3plus\.meituan\.net\/v1\/mss_\w+\/waimai-alita\/\w+\.zip(?:\?|$) url reject-dict
+^https:\/\/api\.zhihu\.com\/(?:ad-style-service\/request|distribute\/rhea\/qa_ad_card\/h5\/recommendation|bazaar\/float_window|market\/popovers_v2|root\/window|search\/preset_words)\/?(?:\?|$) url reject-dict
+^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=getWidgetV1052(?:&|$) url reject-dict
 ^http:\/\/amdc\.m\.taobao\.com url script-response-body https://raw.githubusercontent.com/Gauss2014/Gauss-AdClean/main/scripts/amdc.js
 ^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch url script-response-body https://raw.githubusercontent.com/Gauss2014/Gauss-AdClean/main/scripts/cainiao_json.js
 ^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.nbpresentation\.homepage\.merge\.get\.cn url script-response-body https://raw.githubusercontent.com/Gauss2014/Gauss-AdClean/main/scripts/cainiao_json.js

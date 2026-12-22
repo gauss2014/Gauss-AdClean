@@ -1,0 +1,32 @@
+# App HTTPDNS bypasses & refreshed 2026 ad-SDK / telemetry hosts (2026-12-22).
+# Keeps all business/payment/order APIs direct; only blocks proprietary HTTPDNS and pure ad endpoints.
+# App HTTPDNS bypasses (force fallback to system DNS so MITM works)
+host, dns.jd.com, reject
+host, httpdns.n.netease.com, reject
+host, httpdns-sdk.n.netease.com, reject
+host, dns.weibo.cn, reject
+host, httpdns.bilivideo.com, reject
+# JD pure ad & telemetry hosts
+host-suffix, bdsp.x.jd.com, reject
+host-suffix, cm.jd.com, reject
+host-suffix, ad.3.cn, reject
+host-suffix, du.jd.com, reject
+host-suffix, jddebug.com, reject
+# Meituan pure telemetry & ad reporting
+host-suffix, report.meituan.com, reject
+host-suffix, analytics.meituan.net, reject
+host-suffix, wmlog.meituan.com, reject
+host-suffix, dreport.meituan.net, reject
+# Taobao Alimama / Simba ad hosts
+host-suffix, tunion-api.m.taobao.com, reject
+host-suffix, simba.m.taobao.com, reject
+host-suffix, dsp.simba.taobao.com, reject
+host-suffix, m.simba.taobao.com, reject
+host-suffix, click.simba.taobao.com, reject
+# China mobile ad SDKs (CSJ / GDT / Baidu)
+host-suffix, csjplatform.com, reject
+host-suffix, adsmind.gdtimg.com, reject
+host-suffix, als.baidu.com, reject
+# Zhihu ad & telemetry hosts
+host-suffix, sugar.zhihu.com, reject
+host-suffix, apm.zhihu.com, reject

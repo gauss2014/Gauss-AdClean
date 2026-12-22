@@ -177,11 +177,21 @@ def render():
         'host-suffix, apple.com, direct', 'host-suffix, apple.com.cn, direct',
         'host-suffix, cdn-apple.com, direct'}]
     mt_transport = active((SOURCE / 'meituan-transport.list').read_text())
-    # Cainiao cold launch: avoid the conflicting legacy DIRECT suffix in QX.
+    app_ad_refresh = active((SOURCE / 'app-ad-refresh.list').read_text())
+    # Cainiao cold launch & refreshed app HTTPDNS/ad hosts: avoid conflicting legacy DIRECT suffixes in QX.
     cainiao_ads = ['host, s.1rtb.net, reject',
                    'host, api-access.pangolin-sdk-toutiao.com, reject']
-    base = [s for s in base if s != 'host-suffix, pangolin-sdk-toutiao.com, direct']
-    raw_ordered = wechat_domains + apple_ads + protected + mt_transport + cainiao_ads + other_ads + wechat_ua + base
+    dropped_legacy_direct = {
+        'host-suffix, pangolin-sdk-toutiao.com, direct',
+        'host-suffix, dns.jd.com, direct',
+        'host-suffix, httpdns.n.netease.com, direct',
+        'host-suffix, httpdns-sdk.n.netease.com, direct',
+        'host-suffix, jddebug.com, direct',
+        'host-suffix, httpdns.meituan.com, direct',
+        'host-suffix, httpdnsvip.meituan.com, direct',
+    }
+    base = [s for s in base if s not in dropped_legacy_direct]
+    raw_ordered = wechat_domains + apple_ads + protected + mt_transport + cainiao_ads + app_ad_refresh + other_ads + wechat_ua + base
     ordered = optimize_filters(raw_ordered)
     validate_filters(ordered)
     assert ordered[-2:] == ['geoip, CN, direct', 'final, HK']

@@ -319,6 +319,25 @@ class OnlineTests(unittest.TestCase):
         for host in ('app.bilibili.com', 'app.biliapi.net'):
             self.assertEqual(actions(f'https://{host}/x/v2/search/trending/ranking?limit=30'), ['reject-dict'])
 
+    def test_refreshed_app_httpdns_and_ads(self):
+        for host in ['dns.jd.com', 'httpdns.n.netease.com', 'httpdns-sdk.n.netease.com',
+                     'dns.weibo.cn', 'httpdns.bilivideo.com', 'csjplatform.com',
+                     'adsmind.gdtimg.com', 'sugar.zhihu.com', 'bdsp.x.jd.com',
+                     'report.meituan.com', 'tunion-api.m.taobao.com', 'shark-new.meituan.com']:
+            self.assertEqual(self.policy(host=host), 'reject', host)
+        for ip in ['113.45.201.218', '106.53.131.20', '2405:1480:1000:3::20', '2405:1480:2000:3::5']:
+            self.assertEqual(self.policy(ip=ip), 'reject', ip)
+        for keep_direct in ['api.m.jd.com', 'www.meituan.com', 'api.zhihu.com',
+                            'interface.music.163.com', 'api.weibo.cn', 'app.bilibili.com']:
+            self.assertEqual(self.policy(host=keep_direct), 'direct', keep_direct)
+        rows = [s.split(' url ', 1) for s in active(self.rewrite) if ' url ' in s]
+        def actions(url):
+            return [a for rx, a in rows if re.search(rx, url)]
+        self.assertEqual(actions('https://api.zhihu.com/ad-style-service/request?v=1'), ['reject-dict'])
+        self.assertEqual(actions('https://api.zhihu.com/bazaar/float_window'), ['reject-dict'])
+        self.assertEqual(actions('https://api.zhihu.com/questions/12345/answers'), [])
+        self.assertEqual(actions('https://api.m.jd.com/client.action?functionId=getWidgetV1052&x=1'), ['reject-dict'])
+
     def test_generated_files_current(self):
         for name, content in [('rules/Gauss-Routing-QX.list', self.routing),
                               ('modules/Gauss-All-QX.snippet', self.rewrite),
